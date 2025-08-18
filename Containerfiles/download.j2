@@ -1,0 +1,16 @@
+ARG kernelimg
+
+FROM alpine:latest as target
+RUN cp /mnt/init /init
+RUN chmod +x /init
+{% if pkgs %}RUN apk add $(cat /mnt/pkgs | tr '\n' ' '){% endif %}
+
+FROM ${kernelimg} as kernel
+
+FROM alpine:latest as builder
+RUN apk update && apk add rsync
+COPY --from=target / /initrd
+COPY --from=kernel /usr/lib/modules /initrd/lib/modules
+RUN rm /initrd/lib/modules/*/vmlinuz
+WORKDIR /initrd
+RUN find . -print0 | cpio --null --create --verbose --format=newc | gzip --best > /initramfs.img

@@ -1,0 +1,24 @@
+priv: sudo
+
+hostname: initrd
+
+tag: latest
+
+#download, install
+#kernel: install
+kernel: download
+
+#if kernel:download, input your select kernel image with tag
+kernelimg: localhost/ostreefy-archlinux-kernel:latest
+
+#init_file has to be located in the working directory (to be modified later)
+init_file: src/init
+
+#Alpine packages to be installed in InitRAMFS
+pkgs:
+  - cryptsetup
+  - dropbear
+  - bind-tools
+
+#if true: generated image is removed
+clean: false
