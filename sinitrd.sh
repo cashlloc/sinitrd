@@ -39,11 +39,11 @@ echo -e "🚀​ Now building your InitRAMFS"
 
 if [[ $(yq -r '.kernel' "$CONFIG_FILE") = "install" ]]; then
 	jinja2 Containerfiles/install.j2 $CONFIG_FILE -o Containerfiles/install
-	podman build --quiet -v $(pwd)/$INIT_FILE:/mnt/init -v /usr/lib/modules/$(uname -r):/mnt/modules -v $(pwd)/src/pkgs:/mnt/pkgs -t sinitrd:$TAG -f Containerfiles/install 
+	podman build --quiet -v $(pwd)/$INIT_FILE:/mnt/init:ro,Z -v /usr/lib/modules/$(uname -r):/mnt/modules:ro,Z -v $(pwd)/src/pkgs:/mnt/pkgs:ro,Z -t sinitrd:$TAG -f Containerfiles/install 
 	rm Containerfiles/install
 else
 	jinja2 Containerfiles/download.j2 $CONFIG_FILE -o Containerfiles/download
-	podman build --quiet -v $(pwd)/$INIT_FILE:/mnt/init -v $(pwd)/src/pkgs:/mnt/pkgs -t sinitrd:$TAG --build-arg kernelimg=$(yq -r '.kernelimg' "$CONFIG_FILE") -f Containerfiles/download
+	podman build --quiet --no-cache -v $(pwd)/$INIT_FILE:/mnt/init:ro,Z -v $(pwd)/src/pkgs:/mnt/pkgs:ro,Z -t sinitrd:$TAG --build-arg kernelimg=$(yq -r '.kernelimg' "$CONFIG_FILE") -f Containerfiles/download
 	rm Containerfiles/download
 fi
 

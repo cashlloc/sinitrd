@@ -1,5 +1,5 @@
 venv/
 *.img
 test*
-src/init
-src/init-rescue
+src/init*
+*.yaml
